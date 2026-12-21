@@ -1,0 +1,55 @@
+{
+  "name": "benchmark-bglb",
+  "locked": true,
+  "methods": [
+    {
+      "id": "catapro-v2",
+      "score_name": "log10_kcat",
+      "weight": 0.14285714285714285,
+      "direction": 1
+    },
+    {
+      "id": "esm",
+      "score_name": "esm2_nll",
+      "weight": 0.14285714285714285,
+      "direction": -1
+    },
+    {
+      "id": "ligandmpnn",
+      "score_name": "ligandmpnn_fitness",
+      "weight": 0.14285714285714285,
+      "direction": -1
+    },
+    {
+      "id": "foldx",
+      "score_name": "foldx_energy",
+      "weight": 0.14285714285714285,
+      "direction": -1,
+      "params": {
+        "number_of_runs": 3
+      }
+    },
+    {
+      "id": "pythia",
+      "score_name": "pythia_score",
+      "weight": 0.14285714285714285,
+      "direction": -1
+    },
+    {
+      "id": "pssm",
+      "score_name": "pssm_delta",
+      "weight": 0.14285714285714285,
+      "direction": 1
+    },
+    {
+      "id": "esm-if1",
+      "score_name": "esmif1_dll",
+      "weight": 0.14285714285714285,
+      "direction": 1
+    }
+  ],
+  "fusion": {
+    "ddof": 0,
+    "missing_policy": "complete_case"
+  }
+}

@@ -1,0 +1,5 @@
+# CataPro-v2 / CataPro-v2
+
+用于同时预测酶变体的 `log10_kcat`、`log10_km` 和 `log10_kcat_km`。Use when all three kinetic heads are needed. Inputs: plan targets/variants CSV; every member of each `inference_group_id` needs a non-empty substrate `smiles` and protein `sequence`. Inference runs on complete groups; candidate selection filters output afterward.
+
+CLI: `python3 methods/catapro-v2/score.py --plan plan.json --config model_config.json --out-dir run/catapro-v2 [--dry-run]`. Configure `env` and optional `device`; `dir` optionally overrides the bundled directory. `methods/catapro-v2/CataPro-v2/` contains the inference code and `model0`/`fold0` weights; full 10-fold weights are available in the CataPro-v2 git repository. Download the two T5 encoders (ProtT5 and MolT5) into `methods/catapro-v2/CataPro-v2/models/`. Output `scores_long.csv` has three rows per selected variant, with raw log10 predictions (higher is better for the benchmark head). Missing sequence/SMILES or absent predictions produce `missing` rows with a reason; backend execution failures exit non-zero. Dry-run validates inputs and records planned rows without model execution.

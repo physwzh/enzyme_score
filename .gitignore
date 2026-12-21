@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# External large T5 encoders (users download manually)
+methods/catapro-v2/CataPro-v2/models/prot_t5_xl_uniref50
+methods/catapro-v2/CataPro-v2/models/prot_t5_xl_uniref50/
+methods/catapro-v2/CataPro-v2/models/molt5-base-smiles2caption
+methods/catapro-v2/CataPro-v2/models/molt5-base-smiles2caption/
+
+# Non-bundled CV folds (only model0/fold0 weights are included)
+methods/catapro-v2/CataPro-v2/models/*/[1-9]_bestmodel.pth
+methods/catapro-v2/CataPro-v2/finetune/train/*/*/fold[1-9]/
+
+# Local run artifacts
+run/
+prepared/
+*.local.json

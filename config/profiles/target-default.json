@@ -1,0 +1,8 @@
+{
+  "name": "target-default",
+  "locked": false,
+  "fusion": {
+    "ddof": 0,
+    "missing_policy": "complete_case"
+  }
+}

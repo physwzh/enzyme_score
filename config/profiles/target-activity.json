@@ -1,0 +1,18 @@
+{
+  "name": "target-activity",
+  "locked": false,
+  "description": "偏向酶活性：提高 CataPro-v2 与 ESM-2 权重，降低热稳定性方法权重。",
+  "weights": {
+    "catapro-v2": 0.25,
+    "esm": 0.17,
+    "esm-if1": 0.12,
+    "ligandmpnn": 0.12,
+    "pssm": 0.12,
+    "foldx": 0.11,
+    "pythia": 0.11
+  },
+  "fusion": {
+    "ddof": 0,
+    "missing_policy": "complete_case"
+  }
+}

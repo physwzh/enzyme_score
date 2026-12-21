@@ -1,0 +1,31 @@
+# Recommended installation on Linux (especially older GCC systems):
+#   conda install -y -n enzyme_score -c conda-forge \
+#     numpy=1.26 pandas scipy biopython sentencepiece pillow rdkit \
+#     joblib tqdm biotite=0.40 prody tiktoken dm-tree pytorch-lightning torchmetrics
+#   pip install torch fair-esm transformers==4.49.0 torch-geometric ml-collections
+#   pip install torch-scatter -f https://data.pyg.org/whl/torch-<TORCH_VER>+cpu.html
+#
+# Note: On older systems where /lib64/libstdc++.so.6 lacks GLIBCXX_3.4.29:
+#   export LD_LIBRARY_PATH=$CONDA_PREFIX/lib:$LD_LIBRARY_PATH
+
+numpy>=1.23,<2
+pandas>=1.4,<2.3
+scipy>=1.9,<1.15
+biopython
+pillow
+joblib
+tqdm
+torch
+fair-esm
+transformers==4.49.0
+sentencepiece
+tiktoken
+rdkit
+biotite==0.40.0
+prody
+ml-collections
+dm-tree
+pytorch-lightning
+torchmetrics
+torch-geometric
+# torch-scatter  # install from https://data.pyg.org/whl/torch-<TORCH_VER>+{cpu,cu121}.html
