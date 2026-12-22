@@ -1,7 +1,7 @@
 {
   "name": "target-stability",
   "locked": false,
-  "description": "偏向热稳定性：提高 FoldX 与 Pythia 权重，降低酶动力学偏向方法权重。",
+  "description": "Bias toward thermostability: raise the weights of FoldX and Pythia and lower the weights of enzyme-kinetics-focused methods.",
   "weights": {
     "catapro-v2": 0.08,
     "esm": 0.08,

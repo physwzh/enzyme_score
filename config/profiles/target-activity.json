@@ -1,7 +1,7 @@
 {
   "name": "target-activity",
   "locked": false,
-  "description": "偏向酶活性：提高 CataPro-v2 与 ESM-2 权重，降低热稳定性方法权重。",
+  "description": "Bias toward enzyme activity: raise the weights of CataPro-v2 and ESM-2 and lower the weights of thermostability-focused methods.",
   "weights": {
     "catapro-v2": 0.25,
     "esm": 0.17,

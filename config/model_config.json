@@ -1,54 +1,54 @@
 {
-  "default_env": "enzyme_score",
-  "default_env_desc": "所有依赖 Python 的方法默认共用的 conda 环境名称（或环境根目录/解释器路径）",
+  "default_env": "/home/wangzhihao/apps/miniconda3/envs/enzyme_score",
+  "default_env_desc": "Conda environment name (or environment root directory / interpreter path) shared by default across all Python-dependent methods",
   "backends": {
     "catapro-v2": {
       "env": "",
-      "env_desc": "运行环境（留空则使用 default_env）",
+      "env_desc": "Runtime environment (falls back to default_env when left empty)",
       "dir": "",
-      "dir_desc": "可选：留空则默认使用内置 methods/catapro-v2/CataPro-v2/（仅需将 ProtT5 与 MolT5 放入其 models/ 目录）",
-      "device": "cpu",
-      "device_desc": "计算设备（cpu 或 cuda:0 等）"
+      "dir_desc": "Optional: when left empty, the bundled methods/catapro-v2/CataPro-v2/ is used by default (only place ProtT5 and MolT5 under its models/ directory)",
+      "device": "cuda:0",
+      "device_desc": "Compute device (cpu, cuda:0, etc.)"
     },
     "esm": {
       "env": "",
-      "env_desc": "运行环境（留空则使用 default_env）",
-      "device": "cpu",
-      "device_desc": "计算设备（默认自动加载 esm2_t33_650M_UR50D 权重）"
+      "env_desc": "Runtime environment (falls back to default_env when left empty)",
+      "device": "cuda:0",
+      "device_desc": "Compute device (esm2_t33_650M_UR50D weights are loaded automatically by default)"
     },
     "ligandmpnn": {
       "env": "",
-      "env_desc": "运行环境（留空则使用 default_env）",
-      "dir": "/data_test/home/lzzheng/wzh/CataPro_finetune/agent_design/apps/LigandMPNN",
-      "dir_desc": "LigandMPNN 目录（自动查找 fitness_ligandmpnn.py 和默认权重）"
+      "env_desc": "Runtime environment (falls back to default_env when left empty)",
+      "dir": "/home/wangzhihao/apps/LigandMPNN",
+      "dir_desc": "LigandMPNN directory (fitness_ligandmpnn.py and the default weights are located automatically)"
     },
     "foldx": {
-      "binary": "/data_test/home/lzzheng/apps/foldx/foldx",
-      "binary_desc": "FoldX 可执行文件路径（rotabase.txt 默认在同目录下查找）"
+      "binary": "/home/wangzhihao/apps/foldx/foldx_20261231",
+      "binary_desc": "Path to the FoldX executable (rotabase.txt is looked up in the same directory by default)"
     },
     "pythia": {
       "env": "",
-      "env_desc": "运行环境（留空则使用 default_env；如使用独立 binary 可留空）",
+      "env_desc": "Runtime environment (falls back to default_env when left empty; can be left empty when a standalone binary is used)",
       "binary": "",
-      "binary_desc": "Pythia 可执行文件路径（留空则尝试从 env 中调用）",
-      "dir": "/data_test/home/lzzheng/wzh/CataPro_finetune/agent_design/apps/Pythia",
-      "dir_desc": "Pythia 仓库目录（可选；如未 pip install pythia-ddg，可填写目录直接通过 -m pythia.masked_ddg_scan 运行）",
-      "device": "cpu",
-      "device_desc": "计算设备（cpu 或 cuda:0 等）"
+      "binary_desc": "Path to the Pythia executable (when left empty, it is invoked from the env)",
+      "dir": "/home/wangzhihao/apps/Pythia",
+      "dir_desc": "Pythia repository directory (optional; if pythia-ddg is not pip-installed, set this directory to run directly via -m pythia.masked_ddg_scan)",
+      "device": "cuda:0",
+      "device_desc": "Compute device (cpu, cuda:0, etc.)"
     },
     "pssm": {
       "msa_source": "colabfold_api",
-      "msa_source_desc": "MSA 来源：默认 colabfold_api（在线 MMseqs2 生成 .a3m）；若用户自带 .a3m 或预计算 .pssm，可改为 none 并在输入表填写 msa_path/pssm_path",
+      "msa_source_desc": "MSA source: defaults to colabfold_api (generates .a3m via the online MMseqs2 service); set to none to use a user-supplied .a3m or precomputed .pssm and fill in msa_path/pssm_path in the input table",
       "colabfold_api_url": "https://api.colabfold.com",
-      "colabfold_api_url_desc": "ColabFold MMseqs2 在线 MSA 接口地址"
+      "colabfold_api_url_desc": "URL of the ColabFold MMseqs2 online MSA API"
     },
     "esm-if1": {
       "env": "",
-      "env_desc": "运行环境（留空则使用 default_env）",
-      "dir": "/data_test/home/lzzheng/wzh/CataPro_finetune/agent_design/apps/ESM",
-      "dir_desc": "ESM-IF1 目录（权重默认自动加载）",
-      "device": "cpu",
-      "device_desc": "计算设备（cpu 或 cuda:0 等）"
+      "env_desc": "Runtime environment (falls back to default_env when left empty)",
+      "dir": "/home/wangzhihao/apps/ESM",
+      "dir_desc": "ESM-IF1 directory (weights are loaded automatically by default)",
+      "device": "cuda:0",
+      "device_desc": "Compute device (cpu, cuda:0, etc.)"
     }
   }
 }

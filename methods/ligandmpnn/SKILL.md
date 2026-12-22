@@ -1,6 +1,6 @@
 # LigandMPNN / LigandMPNN
 
-用于评估含配体复合物中的序列适应度。Use when ligand coordinates are available. Required inputs: variant sequence and target `complex_pdb` with non-water ligand `HETATM` records. Configure `env` and `dir`.
+Evaluates sequence fitness in ligand-bound complexes. Use when ligand coordinates are available. Required inputs: variant sequence and target `complex_pdb` with non-water ligand `HETATM` records. Configure `env` and `dir`.
 
 CLI: `python3 methods/ligandmpnn/score.py --plan plan.json --config model_config.json --out-dir run/ligandmpnn [--dry-run]`. Output `ligandmpnn_fitness` is read from `Fitness = <float>` and lower is better (reproduce direction `-1`). Missing complexes or ligand coordinates yield `missing`/`skipped` rows with reasons; backend failures exit non-zero. Dry-run does not invoke the fitness script.
 
