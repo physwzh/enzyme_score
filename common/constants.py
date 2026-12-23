@@ -3,7 +3,7 @@ SUPPORTED_INTENTS = ("score", "add_scores", "rerank", "explain")
 SUPPORTED_MODES = ("reproduce", "target")
 DIRECTIONS = dict(zip(SUPPORTED_METHODS, (1, -1, -1, -1, -1, 1, 1)))
 SCORE_NAMES = {
-    "catapro-v2": ("log10_kcat", "log10_km", "log10_kcat_km"),
+    "catapro-v2": ("log10_kcat_km", "log10_kcat", "log10_km"),
     "esm": ("esm2_nll",),
     "ligandmpnn": ("ligandmpnn_fitness",),
     "foldx": ("foldx_energy",),

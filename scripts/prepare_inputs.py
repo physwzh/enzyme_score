@@ -283,7 +283,7 @@ def main():
     parser.add_argument("--msa-path")
     parser.add_argument("--pssm-path")
     parser.add_argument("--mode", choices=("target", "reproduce"), default="target")
-    parser.add_argument("--endpoint", choices=("kcat", "km", "kcat_km"), default="kcat")
+    parser.add_argument("--endpoint", choices=("kcat", "km", "kcat_km"), default="kcat_km")
     parser.add_argument("--strict-structure", action="store_true")
     return prepare(parser.parse_args())
 
