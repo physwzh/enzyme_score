@@ -223,17 +223,4 @@ python3 -m unittest discover -s tests -v
 - **可扩展的评分流程**：各方法独立执行并采用统一的结果格式，可根据需要接入其他打分工具。新增方法需要实现相应适配并更新方法注册、校验等相关代码，并非仅修改配置即可接入。
 - **灵活筛选与重排**：可选择方法、调整评分方向和权重、设置硬筛选条件，也可基于已有结果补跑方法或重新排名。
 - **结果可追溯，支持续跑**：保留原始分数、缺失原因和各方法对综合分数的贡献；Skill 可检查现有产物并从未完成的环节继续。
-
-可使用 `scripts/generate_saturation.py` 预览并生成全长单点饱和突变，再使用 `scripts/prescreen.py` 在高成本评分前筛选，生成仅包含野生型和通过筛选变体的正式评分计划。预筛选和正式评分应使用独立目录，避免合并时混入不同阶段的分数。
-
-```text
-scripts/
-  generate_saturation.py
-  prescreen.py
-```
-
-```bash
-python scripts/generate_saturation.py --input input.csv --output run/saturation.csv --report run/scale.json
-python scripts/prescreen.py --plan run/prepared/plan.json --scores run/prescreen/scores_long.csv --rule 'pythia:pythia_score<=5' --out-dir run/formal_inputs
-# Run formal scoring from run/formal_inputs/plan.json into run/formal/.
-```
+- **自定义突变位点与饱和突变**：除了直接评估输入表中的变体，还支持围绕指定位点/区间或全长野生型序列生成单点饱和突变，并可在正式计算前先用轻量方法进行预筛选，降低高成本方法的计算量。
