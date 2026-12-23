@@ -215,3 +215,17 @@ python3 -m unittest discover -s tests -v
 - **Extensible scoring workflow**: Methods run independently and use a common output format, allowing additional scoring tools to be integrated. New methods require an adapter and updates to method registration, validation, and related code; configuration alone is not sufficient.
 - **Flexible filtering and reranking**: Select methods, adjust score directions and weights, set hard filters, add scores, or rerank existing results.
 - **Traceable results and resumption**: Raw scores, missing-value reasons, and each method's contribution to the composite score are retained. The skill can inspect existing outputs and resume unfinished steps.
+
+Full-length single-point saturation variants can be previewed and generated with `scripts/generate_saturation.py`. Use `scripts/prescreen.py` to filter variants before expensive scoring and create a formal plan containing only WT and passed variants. Keep prescreening and formal scoring outputs in separate directories when merging scores.
+
+```text
+scripts/
+  generate_saturation.py
+  prescreen.py
+```
+
+```bash
+python scripts/generate_saturation.py --input input.csv --output run/saturation.csv --report run/scale.json
+python scripts/prescreen.py --plan run/prepared/plan.json --scores run/prescreen/scores_long.csv --rule 'pythia:pythia_score<=5' --out-dir run/formal_inputs
+# Run formal scoring from run/formal_inputs/plan.json into run/formal/.
+```

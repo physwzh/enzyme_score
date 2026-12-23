@@ -19,7 +19,8 @@ The LLM handles intent recognition, `plan.json` generation, and result interpret
    - **Write back the configuration (mandatory)**: whether the user provided existing paths or the agent finished downloading models and setting up environments, **update `config/model_config.json` immediately** afterwards with the newly prepared environment names (`default_env` / per-method `env`), tool directories (`dir`), or executables (`binary`), so that subsequent self-checks and reruns can reuse them directly.
    > If a single `enzyme_score` environment has dependency conflicts (e.g., `torch-geometric` vs `transformers`), you can specify separate conda environments per method in `config/model_config.json`.
 
-### Stage 2: Confirm Requirements with the User (Ask All 3 at Once)
+### Stage 2a: Confirm Basic Requirements with the User (Ask All 3 at Once)
+Keep this turn concise. **Do NOT explain prescreening methods, thresholds, or terminal-exclusion parameters yet, and do NOT jump to Stage 3 if the user chooses saturation mutagenesis.**
 1. **Which enzyme property should be optimized?** (briefly introduce each model's applicable scenarios to the user)
    - **Balanced**: `esm` (ESM-2), `esm-if1`, `ligandmpnn`, `pssm` (reflect evolutionary conservation and sequence/structure fitness).
    - **Enzyme kinetics**: `catapro-v2` (directly predicts `kcat`, `Km`, `kcat/Km`), `esm` (no explicit kinetics attributes, but studies have shown its scores correlate with enzyme activity).
@@ -34,10 +35,36 @@ The LLM handles intent recognition, `plan.json` generation, and result interpret
 
    > If stability is a hard requirement, add `filters` in `plan.json` to filter before ranking; if the goal is to lower `Km`, set the `catapro-v2` `log10_km` direction to `-1`.
 2. **Which models to use?**: by default **run all 7**; the user may also specify a subset.
-3. **Input files and mutation scale**:
+3. **Input files and mutation scope**:
    - Required: a **CataPro-v2 format CSV** (`Enzyme_id, type, sequence, smiles`, and **each group must contain a `WT`/`wt` row**).
    - If structure-dependent methods are included (`ligandmpnn`/`foldx`/`pythia`/`esm-if1`): provide a `.cif` or `.pdb` (an **enzyme+substrate complex structure** is recommended).
    - If `pssm` is included: a `.a3m` is fetched automatically via the ColabFold API by default; you may also supply your own `.a3m` / `.pssm`.
+   - **Mutation scope** (ask the user to pick one; **do not mention prescreening advice in this turn**):
+     - **CSV variants only**: score only the variants already listed in the CSV → proceed directly to **Stage 3**.
+     - **Targeted-site saturation mutagenesis**: generate single-point saturation variants around user-specified sites → pause and go to **Stage 2b**.
+     - **Full-length single-point saturation scan**: generate all single-point substitutions across the full WT sequence → pause and go to **Stage 2b**.
+
+### Stage 2b: Follow-Up for Saturation Mutagenesis (Required Before Stage 3)
+Only trigger this turn **after** the user has replied to Stage 2a and selected either targeted-site saturation mutagenesis or a full-length saturation scan. **Do NOT start Stage 3 until the user confirms this follow-up.**
+
+- **If the user chose targeted-site saturation mutagenesis**:
+  1. Ask which 1-based WT positions or ranges to mutate (e.g., `15,28,36` or `11-90`) and any positions to exclude.
+  2. Run `scripts/generate_saturation.py --input input.csv --positions ... [--exclude-positions ...] --preview-only` to report the exact per-group scale (`1 WT + selected_standard_positions * 19` variants).
+  3. Only if the selected scale is large and includes slow methods (such as FoldX), ask whether to prescreen first; otherwise ask for confirmation to proceed to **Stage 3**.
+
+- **If the user chose a full-length single-point saturation scan**:
+  1. First run `scripts/generate_saturation.py --input input.csv --preview-only` and report each group's WT length, skipped non-standard positions (if any), and total sequence count (`1 WT + selected_standard_positions * 19` variants).
+  2. Now explain the compute cost and present these options in detail:
+     - **Recommended — lightweight prescreening first, then formal scoring**: explain what each prescreening signal means and offer adjustable starting thresholds (explicitly note they are starting recommendations, not universal cutoffs):
+       - `pythia:pythia_score<=5` — exclude variants predicted to be strongly destabilizing (lower Pythia score is better; requires a structure matching the WT reference state).
+       - `pssm:pssm_delta>=-6` — exclude evolutionarily disfavored substitutions relative to WT (higher `pssm_delta` is better; requires a matching PSSM, MSA, or ColabFold API).
+       - `--exclude-nterm 10 --exclude-cterm 10` — skip the first and last 10 WT positions (1-based numbering) if flexible termini are not target regions.
+       - Rules can be used individually or combined (AND semantics: a variant must pass all selected rules). Missing, skipped, or errored scores are never silently treated as passing; they are reported separately.
+       - After prescreening, `scripts/prescreen.py` builds a shrunk formal input set (`WT + passed variants`) and `plan.json` so **CataPro-v2 and all subsequent methods run only on the shrunk inference group**.
+     - **Full scan with all selected methods**: keep every generated variant and run all selected methods (warn that FoldX runtime scales strongly with variant count).
+     - **Full scan without FoldX**: keep every generated variant and run all selected methods except FoldX.
+     - **Custom combination**: user specifies their own prescreening methods, thresholds, inclusion/exclusion positions, and formal scoring methods.
+  3. Wait for the user to confirm the chosen option, rules, and thresholds before proceeding to **Stage 3**.
 
 ### Stage 3: Input Conversion and Pre-checks
 1. Run `python3 scripts/prepare_inputs.py --input input.csv --out-dir prepared [--structure complex.cif] [--chain-id A] [--methods ...]`:
@@ -56,7 +83,7 @@ python3 methods/<id>/score.py --plan prepared/plan.json --config config/model_co
 python3 scripts/merge.py --plan prepared/plan.json --scores-dir run --out-dir run/merged
 python3 scripts/fusion.py --plan prepared/plan.json --scores run/merged/scores_long.csv --out-dir run/fusion
 ```
-> **Execution efficiency principle**: run each `methods/<id>/score.py` directly with the command; **do not read the script sources one by one before any error occurs**; only investigate the corresponding code and `methods/<id>/SKILL.md` when a method actually fails.
+> **Execution efficiency principle**: run each `methods/<id>/score.py` directly with the command; **do not read the script sources one by one before any error occurs**; only investigate the corresponding code and `methods/<id>/SKILL.md` when a method actually fails. Keep every CataPro-v2 `inference_group_id` intact in one run (do not split into sub-jobs; no need to mention this proactively unless the user requests splitting, in which case warn that it causes inconsistent predictions).
 
 ### Stage 5: Result Interpretation and Iterative Follow-up
 - Report the top candidates, raw scores, Z-score contributions, and conflicting metrics (e.g., high `kcat` but unfavorable `foldx`).
@@ -78,3 +105,13 @@ When a task was not completed in one go due to environment/tool installation, er
 - **`n >= 5`**: perform Z-score standardization and composite ranking as normal.
 
 In reproduce mode use the benchmark profile (`benchmark-bglb`) and preserve its locked settings. In target mode choose endpoint directions and weights explicitly. Paths in the plan and table fields are relative to the plan directory.
+
+### Saturation mutagenesis and prescreening (execution reference)
+
+Follow the progressive questioning in **Stage 2a → Stage 2b** above (do not disclose prescreening thresholds during Stage 2a). Once the user confirms a saturation or prescreening plan in Stage 2b:
+
+- Generate variants with `scripts/generate_saturation.py` (`--preview-only`, `--positions`, `--exclude-positions`, `--exclude-nterm`, `--exclude-cterm`, `--report`, `--output`).
+- Run lightweight prescreening methods into `run/prescreen/`, then run `scripts/prescreen.py --plan prepared/plan.json --scores run/prescreen/scores_long.csv --out-dir run/formal_inputs/` to write the shrunk `plan.json`, `targets.csv`, `variants.csv` (`WT + passed` only), `prescreen_report.csv`, and `prescreen_summary.json`.
+- Run formal scoring (including CataPro-v2) from `run/formal_inputs/plan.json` into `run/formal/`, and merge only the intended formal directory so prescreening and formal runs do not mix. Use `--reuse-scores` only when those scores are valid for the formal run.
+
+Directory roles: `run/prescreen/` contains lightweight prescreen scores; `prescreen.py --out-dir run/formal_inputs/` writes the shrunk plan and tables; `run/formal/` contains formal scoring outputs.

@@ -8,4 +8,8 @@ CSV files use UTF-8 with headers:
 - variants: `variant_id,target_id,substrate_id,inference_group_id,reference_id,mutations,sequence,is_reference`
 - residue map: `target_id,chain_id,seq_pos,pdb_residue_id,insertion_code,wt_aa`
 
-Blank cells represent missing inputs. Keep the full inference group when running CataPro-v2; candidate filtering is performed after scores are generated. Backend configuration expands environment variables in strings. The validator checks paths to structure files by default and reports absent files as warnings; `--no-check-files` disables that check.
+Blank cells represent missing inputs. Run CataPro-v2 on the complete formal inference group; when prescreening is used, that group contains WT and passed variants only. Backend configuration expands environment variables in strings. The validator checks paths to structure files by default and reports absent files as warnings; `--no-check-files` disables that check.
+
+`scripts/generate_saturation.py` accepts a CataPro-v2 CSV and optional position inclusion, exclusion, and terminal exclusion options. Use `--preview-only` to inspect scale without writing variants. `scripts/prescreen.py` accepts a prepared plan, optional repeatable score CSVs, score rules, site rules, and formal method selection.
+
+Prescreen options include `--plan`, repeatable `--scores`, `--out-dir`, repeatable `--rule`, `--positions`, `--exclude-positions`, `--exclude-nterm`, `--exclude-cterm`, `--methods`, and `--reuse-scores`. Saturation generation accepts `--report` for its scale report.
