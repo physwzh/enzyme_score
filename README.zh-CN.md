@@ -1,8 +1,8 @@
-# enzyme-scoring
+# Enzyme_mutant_scoring
 
 [English Documentation](README.md)
 
-`enzyme-scoring` 是一个**轻量、调度器无感知**的酶变体多工具打分与筛选技能包：
+`Enzyme_mutant_scoring` 是一个**轻量、调度器无感知**的酶变体多工具打分与筛选技能包：
 
 - **LLM** 负责理解自然语言意图、生成 `plan.json`、解释结果与给出候选建议。
 - **确定性脚本** 负责输入校验、各方法独立打分、结果合并、硬筛选与 Z-score 加权融合。
@@ -11,7 +11,7 @@
 ## 1. 目录结构
 
 ```text
-enzyme-scoring/
+Enzyme_mutant_scoring/
 ├── SKILL.md                     # 总技能说明（给 LLM 阅读）
 ├── README.md                    # 英文说明文档
 ├── README.zh-CN.md              # 中文说明文档（本文件）
@@ -167,7 +167,7 @@ python3 scripts/prepare_inputs.py --input input.csv --out-dir prepared --structu
 
 给 Agent 的第一条提示词：
 
-> 请使用位于 `/home/wangzhihao/apps/enzyme_score` 的 `enzyme-scoring` 技能，为我们的项目执行多指标酶变体打分。请严格按照该技能的 `SKILL.md` 流程推进，并告诉我你的自检结果以及开始前需要我提供什么。
+> 请使用位于 `/home/wangzhihao/apps/enzyme_score` 的 `Enzyme_mutant_scoring` 技能，为我们的项目执行多指标酶变体打分。请严格按照该技能的 `SKILL.md` 流程推进，并告诉我你的自检结果以及开始前需要我提供什么。
 
 ### 方式 B：命令行直接运行
 

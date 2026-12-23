@@ -1,8 +1,8 @@
-# enzyme-scoring
+# Enzyme_mutant_scoring
 
 [Chinese documentation](README.zh-CN.md)
 
-`enzyme-scoring` is a **lightweight, scheduler-agnostic** skill package for multi-tool enzyme variant scoring and ranking:
+`Enzyme_mutant_scoring` is a **lightweight, scheduler-agnostic** skill package for multi-tool enzyme variant scoring and ranking:
 
 - **LLM** handles intent recognition, `plan.json` generation, result interpretation, and candidate recommendations.
 - **Deterministic scripts** handle validation, per-method scoring, merging, hard filtering, and Z-score weighted fusion.
@@ -11,7 +11,7 @@
 ## 1. Directory Structure
 
 ```text
-enzyme-scoring/
+Enzyme_mutant_scoring/
 ├── SKILL.md                     # Top-level skill instructions (for LLM)
 ├── README.md                    # English documentation (this file)
 ├── README.zh-CN.md              # Chinese documentation
@@ -167,7 +167,7 @@ Omit `--structure` and `--chain-id` as appropriate. `--structure` applies to a s
 
 First prompt to send to the agent:
 
-> Use the `enzyme-scoring` skill at `/home/wangzhihao/apps/enzyme_score` to run multi-metric enzyme variant scoring for our project. Follow the workflow in its `SKILL.md` and tell me the results of your initial checks and what I need to provide before we begin.
+> Use the `Enzyme_mutant_scoring` skill at `/home/wangzhihao/apps/enzyme_score` to run multi-metric enzyme variant scoring for our project. Follow the workflow in its `SKILL.md` and tell me the results of your initial checks and what I need to provide before we begin.
 
 ### Option B: Run via CLI
 
