@@ -26,9 +26,14 @@ Enzyme_mutant_scoring/
 │   └── outputs.md               # Output table schema
 ├── common/                      # Shared IO, planning, and environment helpers
 ├── scripts/
+│   ├── generate_saturation.py   # Full-length/targeted single-point saturation generator
+│   ├── prescreen.py             # Pre-scoring filter and shrunk formal plan builder
 │   ├── validate.py              # Plan, table, sample-size, and backend readiness checks
 │   ├── merge.py                 # Merge per-method scores_long.csv outputs
 │   └── fusion.py                # Hard filters, Z-score standardization, and weighted ranking
+├── examples/
+│   ├── bglb_muts.csv            # Example CataPro-v2 format input table
+│   └── bglb_complex.pdb         # Example enzyme + substrate complex structure
 ├── methods/                     # 7 scoring method sub-skills (SKILL.md + score.py)
 │   ├── catapro-v2/
 │   ├── esm/

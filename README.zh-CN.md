@@ -26,9 +26,14 @@ Enzyme_mutant_scoring/
 │   └── outputs.md               # 输出表字段说明
 ├── common/                      # 公共 IO / 规划 / 环境解析工具
 ├── scripts/
+│   ├── generate_saturation.py   # 全长/目标位点单点饱和突变生成
+│   ├── prescreen.py             # 预筛选并构建缩减后的正式评分计划
 │   ├── validate.py              # 计划、输入表、样本规模与后端就绪检查
 │   ├── merge.py                 # 合并各方法 scores_long.csv
 │   └── fusion.py                # 硬筛选、Z-score 标准化与加权排名
+├── examples/
+│   ├── bglb_muts.csv            # CataPro-v2 格式示例输入表
+│   └── bglb_complex.pdb         # 酶-底物复合物示例结构
 ├── methods/                     # 7 个方法的子技能（SKILL.md + score.py）
 │   ├── catapro-v2/
 │   ├── esm/
