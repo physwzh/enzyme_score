@@ -83,7 +83,7 @@ def main():
             binary = shutil.which(backend["binary"]) or backend["binary"]
             backend["rotabase"] = str(Path(binary).parent / "rotabase.txt")
         required_backend(backend, ["binary"], args.dry_run)
-        number = int(ctx["params"].get("number_of_runs", 3 if ctx["plan"].get("mode") == "reproduce" else 1))
+        number = int(ctx["params"].get("number_of_runs", 3))
         rows = []
         residue_maps = {}
         residue_file = ctx["plan"].get("inputs", {}).get("residue_map")
