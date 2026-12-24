@@ -1,15 +1,15 @@
 {
   "name": "target-stability",
   "locked": false,
-  "description": "Bias toward thermostability: raise the weights of FoldX and Pythia and lower the weights of enzyme-kinetics-focused methods.",
+  "description": "Bias toward thermostability: assign equal high weight to the four 3D-structure-based methods (FoldX, Pythia, ESM-IF1, LigandMPNN) and lower weight to sequence/evolution and kinetics methods.",
   "weights": {
-    "catapro-v2": 0.08,
-    "esm": 0.08,
-    "esm-if1": 0.12,
-    "ligandmpnn": 0.12,
-    "pssm": 0.12,
-    "foldx": 0.24,
-    "pythia": 0.24
+    "catapro-v2": 0.06,
+    "esm": 0.06,
+    "esm-if1": 0.20,
+    "ligandmpnn": 0.20,
+    "pssm": 0.08,
+    "foldx": 0.20,
+    "pythia": 0.20
   },
   "fusion": {
     "ddof": 0,

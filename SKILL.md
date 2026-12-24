@@ -31,7 +31,7 @@ Keep this turn concise. **Do NOT explain prescreening methods, thresholds, or te
    |---|---|---|---|---|---|---|---|---|
    | **Overall capability** (default) | `target-default` | 1/7 | 1/7 | 1/7 | 1/7 | 1/7 | 1/7 | 1/7 |
    | **Enzyme activity-biased** | `target-activity` | **0.25** | **0.17** | 0.12 | 0.12 | 0.12 | **0.11** | **0.11** |
-   | **Thermostability-biased** | `target-stability` | **0.08** | **0.08** | 0.12 | 0.12 | 0.12 | **0.24** | **0.24** |
+   | **Thermostability-biased** | `target-stability` | **0.06** | **0.06** | **0.20** | **0.20** | 0.08 | **0.20** | **0.20** |
 
    > If stability is a hard requirement, add `filters` in `plan.json` to filter before ranking; if the goal is to lower `Km`, set the `catapro-v2` `log10_km` direction to `-1`.
 2. **Which models to use?**: by default **run all 7**; the user may also specify a subset.
@@ -56,7 +56,7 @@ Only trigger this turn **after** the user has replied to Stage 2a and selected e
   1. First run `scripts/generate_saturation.py --input input.csv --preview-only` and report each group's WT length, skipped non-standard positions (if any), and total sequence count (`1 WT + selected_standard_positions * 19` variants).
   2. Now explain the compute cost and present these options in detail:
      - **Recommended — lightweight prescreening first, then formal scoring**: explain what each prescreening signal means and offer adjustable starting thresholds (explicitly note they are starting recommendations, not universal cutoffs):
-       - `pythia:pythia_score<=5` — exclude variants predicted to be strongly destabilizing (lower Pythia score is better; requires a structure matching the WT reference state).
+       - `pythia:pythia_score<=3` — exclude variants predicted to be strongly destabilizing (lower Pythia score is better; requires a structure matching the WT reference state).
        - `pssm:pssm_delta>=-6` — exclude evolutionarily disfavored substitutions relative to WT (higher `pssm_delta` is better; requires a matching PSSM, MSA, or ColabFold API).
        - `--exclude-nterm 10 --exclude-cterm 10` — skip the first and last 10 WT positions (1-based numbering) if flexible termini are not target regions.
        - Rules can be used individually or combined (AND semantics: a variant must pass all selected rules). Missing, skipped, or errored scores are never silently treated as passing; they are reported separately.
