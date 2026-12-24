@@ -91,9 +91,6 @@ def fuse(plan_path, scores_path, out_dir):
     rows["n_methods_expected"] = len(methods)
     eligible = (rows["n_methods_ok"] == len(methods)) & rows["filter_passed"]
     rows["status"] = np.where(~rows["filter_passed"], "filtered", np.where(eligible, "ok", "incomplete"))
-    if settings.get("exclude_reference", False):
-        eligible &= ~is_reference
-        rows.loc[is_reference, "status"] = "reference_excluded"
     rows["composite_score"] = np.nan
     rows["rank"] = np.nan
     for item, column in zip(methods, columns):
@@ -136,15 +133,31 @@ def fuse(plan_path, scores_path, out_dir):
         negative = min(contributions, key=contributions.get)
         details.append({**{key: row[key] for key in KEYS}, "composite_score": float(row["composite_score"]), "rank": int(row["rank"]), "largest_positive": {"method_score": positive, "value": contributions[positive]} if contributions[positive] > 0 else None, "largest_negative": {"method_score": negative, "value": contributions[negative]} if contributions[negative] < 0 else None, "conflicts": [column for column in columns if row[f"z__{column}"] <= -1 and row["composite_score"] > 0]})
     summary = {"mode": plan["mode"], "profile": plan.get("profile"), "sample_size_warning": sample_size_warning, "zscore_warnings": zscore_warnings, "effective_weights": {column: item["weight"] / total for item, column in zip(methods, columns)}, "missing_counts": {column: int(rows[column].isna().sum()) for column in columns}, "top_candidates": [item for item in details if item["rank"] == 1], "candidates": details}
-    if not settings.get("exclude_reference", False):
-        summary["wt_baseline"] = [
+    summary["wt_baseline"] = [
             {**{key: row[key] for key in KEYS},
              "composite_score": float(row["composite_score"]) if pd.notna(row["composite_score"]) else None,
              "rank": int(row["rank"]) if pd.notna(row["rank"]) else None}
             for _, row in rows[is_reference].iterrows()
         ]
+    summary["ranked_count"] = int(eligible.sum())
+    summary["excluded_count"] = int((~eligible).sum())
+    names = {"esm": "ESM", "esm-if1": "ESM-IF1", "foldx": "FoldX", "ligandmpnn": "LigandMPNN", "pssm": "PSSM_delta", "pythia": "Pythia"}
+    def display(method, score):
+        return f"CataPro-v2_{score}" if method == "catapro-v2" else names[method]
+
+    selected_order = sorted(selected, key=lambda pair: display(*pair))
+    method_order = sorted(((item["id"], item["score_name"]) for item in methods), key=lambda pair: display(*pair))
+    raw = [f"{method}__{score}" for method, score in method_order]
+    all_raw = [f"{method}__{score}" for method, score in selected_order]
+    rename = {f"{method}__{score}": display(method, score) for method, score in selected_order}
+    rename.update({f"z__{col}": f"z_{rename[col]}" for col in raw})
+    rename.update({f"contrib__{col}": f"contrib_{rename[col]}" for col in raw})
+    ranked_columns = KEYS + raw + [f"z__{col}" for col in raw] + [f"contrib__{col}" for col in raw] + ["composite_score"]
+    excluded_columns = KEYS + all_raw + ["status", "filter_passed", "filter_failed_reasons", "n_methods_ok", "n_methods_expected"]
     out = Path(out_dir)
-    atomic_write_csv(out / "ranked.csv", rows)
+    ranked = rows.loc[eligible, ranked_columns].sort_values("composite_score", ascending=False, kind="mergesort")
+    atomic_write_csv(out / "ranked.csv", ranked.rename(columns=rename))
+    atomic_write_csv(out / "excluded.csv", rows.loc[~eligible, excluded_columns].rename(columns=rename))
     atomic_write_json(out / "summary.json", summary)
 
 

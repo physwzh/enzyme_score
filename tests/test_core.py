@@ -81,16 +81,21 @@ class CoreTests(unittest.TestCase):
         self.write_plan()
         fuse(self.root / "plan.json", score, self.root / "fusion")
         result = pd.read_csv(self.root / "fusion" / "ranked.csv").set_index("variant_id")
-        self.assertEqual(result.loc["b", "rank"], 1)
-        self.assertEqual(result.loc["a", "z__foldx__foldx_energy"], 0)
-        self.assertTrue(pd.isna(result.loc["c", "rank"]))
-        self.assertFalse(result.loc["c", "filter_passed"])
+        self.assertEqual(list(result.index), ["b", "a"])
+        self.assertEqual(result.loc["a", "z_FoldX"], 0)
+        self.assertEqual(list(result.columns), ["target_id", "substrate_id", "ESM", "FoldX", "z_ESM", "z_FoldX", "contrib_ESM", "contrib_FoldX", "composite_score"])
+        excluded = pd.read_csv(self.root / "fusion/excluded.csv").set_index("variant_id")
+        self.assertEqual(excluded.loc["c", "status"], "filtered")
+        self.assertEqual(list(excluded.columns), ["target_id", "substrate_id", "ESM", "FoldX", "status", "filter_passed", "filter_failed_reasons", "n_methods_ok", "n_methods_expected"])
+        self.assertFalse(bool(excluded.loc["c", "filter_passed"]))
+        self.assertIn("foldx__foldx_energy <= 2", excluded.loc["c", "filter_failed_reasons"])
         self.plan["filters"] = []
         self.write_plan()
         fuse(self.root / "plan.json", score, self.root / "fusion")
-        result = pd.read_csv(self.root / "fusion" / "ranked.csv").set_index("variant_id")
-        self.assertEqual(result.loc["c", "status"], "incomplete")
-        self.assertTrue(pd.isna(result.loc["c", "rank"]))
+        excluded = pd.read_csv(self.root / "fusion/excluded.csv").set_index("variant_id")
+        self.assertEqual(excluded.loc["c", "status"], "incomplete")
+        self.assertEqual(int(excluded.loc["c", "n_methods_ok"]), 1)
+        self.assertEqual(int(excluded.loc["c", "n_methods_expected"]), 2)
 
     def test_reproduce_profile(self):
         profile = json.loads((ROOT / "config/profiles/benchmark-bglb.json").read_text())
@@ -102,8 +107,9 @@ class CoreTests(unittest.TestCase):
                 rows.append((name, item["id"], item["score_name"], value, "ok"))
         fuse(self.root / "plan.json", self.write_scores(rows), self.root / "fusion")
         result = pd.read_csv(self.root / "fusion" / "ranked.csv").set_index("variant_id")
-        self.assertEqual(result.loc["a", "rank"], 1)
-        self.assertEqual(result.loc["a", "n_methods_expected"], 7)
+        expected_methods = ["CataPro-v2_log10_kcat", "ESM", "ESM-IF1", "FoldX", "LigandMPNN", "PSSM_delta", "Pythia"]
+        self.assertEqual(list(result.columns), ["target_id", "substrate_id"] + expected_methods + [f"z_{m}" for m in expected_methods] + [f"contrib_{m}" for m in expected_methods] + ["composite_score"])
+        self.assertEqual(result.index[0], "a")
         self.assertEqual(profile["methods"][3]["params"]["number_of_runs"], 3)
 
     def test_sample_size_warnings(self):
@@ -123,25 +129,21 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertTrue(any("single_sequence" in w for w in report["warnings"]))
 
-    def test_fusion_reference_exclusion(self):
+    def test_fusion_reference_participation(self):
         variants = pd.read_csv(self.root / "variants.csv", keep_default_na=False)
         variants.loc[0, "is_reference"] = "true"
         variants.to_csv(self.root / "variants.csv", index=False)
         self.plan["methods"] = [{"id": "esm"}]
         score = self.write_scores([(name, "esm", "esm2_nll", value, "ok") for name, value in (("a", 100), ("b", 1), ("c", 3))])
-        for exclude in (False, True):
-            self.plan["fusion"]["exclude_reference"] = exclude
-            self.write_plan()
-            fuse(self.root / "plan.json", score, self.root / "fusion")
-            result = pd.read_csv(self.root / "fusion/ranked.csv").set_index("variant_id")
-            summary = json.loads((self.root / "fusion/summary.json").read_text())
-            if exclude:
-                self.assertEqual(result.loc["a", "status"], "reference_excluded")
-                self.assertTrue(pd.isna(result.loc["a", "rank"]))
-                self.assertAlmostEqual(result.loc["b", "z__esm__esm2_nll"], 1.0)
-            else:
-                self.assertTrue(pd.notna(result.loc["a", "rank"]))
-                self.assertEqual(summary["wt_baseline"][0]["variant_id"], "a")
+        self.write_plan()
+        fuse(self.root / "plan.json", score, self.root / "fusion")
+        result = pd.read_csv(self.root / "fusion/ranked.csv").set_index("variant_id")
+        summary = json.loads((self.root / "fusion/summary.json").read_text())
+        self.assertEqual(list(result.index), ["b", "c", "a"])
+        self.assertAlmostEqual(result.loc["b", "z_ESM"], (104 / 3 - 1) / pd.Series([100, 1, 3]).std(ddof=0))
+        self.assertEqual(summary["wt_baseline"][0]["variant_id"], "a")
+        self.assertEqual((summary["ranked_count"], summary["excluded_count"]), (3, 0))
+        self.assertTrue(pd.read_csv(self.root / "fusion/excluded.csv").empty)
 
     def test_backend_config_readiness(self):
         cfg_path = self.root / "model_config.json"
