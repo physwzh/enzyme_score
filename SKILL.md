@@ -30,7 +30,7 @@ Keep this turn concise. **Do NOT explain prescreening methods, thresholds, or te
    | Optimization goal | Profile | `catapro-v2` | `esm` | `esm-if1` | `ligandmpnn` | `pssm` | `foldx` | `pythia` |
    |---|---|---|---|---|---|---|---|---|
    | **Overall capability** (default) | `target-default` | 1/7 | 1/7 | 1/7 | 1/7 | 1/7 | 1/7 | 1/7 |
-   | **Enzyme activity-biased** | `target-activity` | **0.25** | **0.17** | 0.12 | 0.12 | 0.12 | **0.11** | **0.11** |
+   | **Enzyme activity-biased** | `target-activity` | **0.22** | **0.20** | 0.12 | 0.08 | **0.20** | **0.09** | **0.09** |
    | **Thermostability-biased** | `target-stability` | **0.06** | **0.06** | **0.20** | **0.20** | 0.08 | **0.20** | **0.20** |
 
    > If stability is a hard requirement, add `filters` in `plan.json` to filter before ranking; if the goal is to lower `Km`, set the `catapro-v2` `log10_km` direction to `-1`.

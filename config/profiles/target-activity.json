@@ -1,15 +1,15 @@
 {
   "name": "target-activity",
   "locked": false,
-  "description": "Bias toward enzyme activity: raise the weights of CataPro-v2 and ESM-2 and lower the weights of thermostability-focused methods.",
+  "description": "Bias toward enzyme activity: raise the weights of CataPro-v2, ESM-2, and PSSM, and lower the weights of LigandMPNN and thermostability-focused methods.",
   "weights": {
-    "catapro-v2": 0.25,
-    "esm": 0.17,
+    "catapro-v2": 0.22,
+    "esm": 0.20,
     "esm-if1": 0.12,
-    "ligandmpnn": 0.12,
-    "pssm": 0.12,
-    "foldx": 0.11,
-    "pythia": 0.11
+    "ligandmpnn": 0.08,
+    "pssm": 0.20,
+    "foldx": 0.09,
+    "pythia": 0.09
   },
   "fusion": {
     "ddof": 0,
