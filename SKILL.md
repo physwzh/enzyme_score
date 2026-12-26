@@ -85,10 +85,20 @@ python3 scripts/fusion.py --plan prepared/plan.json --scores run/merged/scores_l
 ```
 > **Execution efficiency principle**: run each `methods/<id>/score.py` directly with the command; **do not read the script sources one by one before any error occurs**; only investigate the corresponding code and `methods/<id>/SKILL.md` when a method actually fails. Keep every CataPro-v2 `inference_group_id` intact in one run (do not split into sub-jobs; no need to mention this proactively unless the user requests splitting, in which case warn that it causes inconsistent predictions).
 
-### Stage 5: Result Interpretation and Iterative Follow-up
-- Report the top candidates, raw scores, Z-score contributions, and conflicting metrics (e.g., high `kcat` but unfavorable `foldx`).
-- **List candidates with missing scores or those removed by hard filtering separately with reasons; do not mix them into the formal ranking**.
-- 4 intents: `score` (full scoring workflow), `add_scores` (run additional methods; `catapro-v2` must still keep the complete `inference_group_id`), `rerank` (re-rank by only changing weights/directions/filters), `explain` (interpret existing results directly).
+### Stage 5: Result Interpretation, Recommendation, and Iterative Follow-up
+1. **Summarize overall and per-method results** (citing `run/fusion/ranked.csv`, `run/fusion/excluded.csv`, and `run/fusion/summary.json`):
+   - Report the overall top candidates, WT baseline rank/score, raw scores, Z-score contributions, and conflicting metrics (e.g., high `kcat/Km` but unfavorable `foldx`).
+   - **List the Top 5 variants for each individual scoring method**, sorted strictly in each method's favorable direction (higher-is-better for `catapro-v2` `log10_kcat`/`log10_kcat_km`, `pssm`, `esm-if1`; lower-is-better for `foldx`, `pythia`, `esm`, `ligandmpnn`, and `catapro-v2` `log10_km` when lowering `Km`).
+   - **List candidates with missing scores or those removed by hard filtering (`excluded.csv`) separately with reasons; never mix them into the formal ranking**.
+2. **Provide reasoned recommendations (top 30% pool)**:
+   - Do not simply copy the top composite ranks mechanically; combine the scores with biochemical understanding of the enzyme, substrate, site distribution, physicochemical changes, method consensus/conflicts, and WT comparison.
+   - **Candidate pool boundary**: select recommended variants (excluding WT itself) strictly from the **top 30% of the overall ranking** (`ceil(0.30 * N)`; for small sets, keep at least the top 3–5 eligible variants while noting any candidate ranked below WT).
+   - **No fabrication without research**: when no literature lookup has been performed, base reasoning strictly on the scoring evidence, sequence/structure inputs, and context already provided by the user—never invent unverified literature claims or catalytic residue numbers.
+3. **Ask whether to perform further enzyme research (default: no)**:
+   - Explicitly ask the user whether they want further literature/database research on this enzyme (e.g., catalytic residues, substrate pocket, published mutations) to refine the recommendations, noting that the default is **no**.
+   - **If the user declines (default)**: immediately save a summary report to `run/fusion/mutation_recommend.md` (or the user's preferred path) containing: output file paths (`ranked.csv`, `excluded.csv`, `summary.json`), overall top candidates and WT baseline, per-method Top 5 tables, recommended mutations from the top 30% with rationale and conflict/risk notes, and a summary of excluded/missing candidates.
+   - **If the user opts in**: gather verified domain/literature information (citing sources), refine the recommendations within the top 30% pool, and then save `mutation_recommend.md` including the cited references.
+4. **Iterative follow-up intents**: `score` (full scoring workflow), `add_scores` (run additional methods; `catapro-v2` must still keep the complete `inference_group_id`), `rerank` (re-rank by only changing weights/directions/filters), `explain` (interpret existing results directly).
 
 ## Interruption Recovery and Resuming Progress
 
